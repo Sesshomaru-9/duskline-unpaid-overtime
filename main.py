@@ -30,12 +30,32 @@ ENTRY = (
     "so actually waking up felt like unpaid overtime."
 )
 
+MIN_CHARS = 1
+MAX_CHARS = 120
+
+
+def validate_entry(text: str) -> None:
+    """Raise ValueError unless text satisfies every gate rule.
+
+    Explicit checks (not asserts, which `python -O` would strip):
+    length within [MIN_CHARS, MAX_CHARS], a single line (no LF or
+    CR), not only white space, and no leading/trailing white space
+    that would waste characters or look like padding.
+    """
+    if not MIN_CHARS <= len(text) <= MAX_CHARS:
+        raise ValueError(f"entry length {len(text)} outside "
+                         f"{MIN_CHARS}-{MAX_CHARS}")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if not text.strip():
+        raise ValueError("entry must not be only white space")
+    if text != text.strip():
+        raise ValueError("entry must not have edge white space")
+
 
 def main() -> int:
     # Self-check against the gate before writing anything.
-    assert 1 <= len(ENTRY) <= 120, len(ENTRY)
-    assert ENTRY.strip(), "entry must not be only white space"
-    assert "\n" not in ENTRY, "entry must be a single line"
+    validate_entry(ENTRY)
 
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     try:
